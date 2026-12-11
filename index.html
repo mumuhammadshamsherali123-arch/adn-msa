@@ -174,8 +174,8 @@ body.dark .sw i.on{border-color:#fff}
 <!-- AUTH -->
 <div class="scr" id="auth">
  <div style="text-align:center;padding:26px 0 0">
-  <img src="icon-192.png" width="84" height="84" style="border-radius:22px" alt="SSA">
-  <h1 style="margin:8px 0 0;color:#14141f;font-size:24px">SSA</h1>
+  <img src="icon-192.png" width="84" height="84" style="border-radius:22px" alt="ADN+MSA">
+  <h1 style="margin:8px 0 0;color:#14141f;font-size:24px">ADN+MSA</h1>
   <div style="font-size:12px;color:#667781">بنانے والا: شمشیر أسلم</div>
  </div>
  <div class="form">
@@ -183,14 +183,17 @@ body.dark .sw i.on{border-color:#fff}
    <label style="cursor:pointer;position:relative"><div class="av big" id="regdp" style="background:#e9edef;color:#8696a0;font-size:32px">📷</div><input type="file" id="regdpin" accept="image/*" hidden></label>
   </div>
   <div id="regonly"><label>آپ کا نام</label><input id="rname" maxlength="40" placeholder="مثلاً: محمد احمد" autocomplete="name"></div>
-  <label>ملک اور فون نمبر</label>
-  <div class="ph"><select id="cc"></select><input id="phone" type="tel" inputmode="tel" placeholder="9876543210" autocomplete="tel-national"></div>
+  <label>ای میل یا فون نمبر</label>
+  <div class="ph" style="display:none"><select id="cc"></select></div><input id="phone" type="text" inputmode="email" placeholder="name@gmail.com یا +919876543210" autocomplete="username" style="direction:ltr;text-align:left">
   <label>پاس ورڈ</label><input id="pw" type="password" placeholder="کم از کم 6 حروف" autocomplete="current-password" style="direction:ltr;text-align:left">
   <div class="err" id="autherr"></div>
   <button class="btn" id="authbtn">شروع کریں</button>
   <div class="lnk" id="authsw"></div>
-  <div class="lnk" id="forgot" style="margin-top:8px;color:#667781">پاس ورڈ بھول گئے؟</div>
-  <div style="font-size:11px;color:#8696a0;text-align:center;margin-top:16px;line-height:1.8">پاس ورڈ یاد رکھیں۔ بھول جانے پر ابھی ریکوری کی سہولت نہیں ہے۔</div>
+  <div class="lnk" id="forgot" style="display:none"></div>
+  <div style="text-align:center;color:#8696a0;font-size:13px;margin:14px 0 8px">— یا —</div>
+  <div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div>
+  <button class="btn gray" id="fbbtn" style="display:none;margin-top:8px;background:#1877f2;color:#fff">Facebook سے جاری رکھیں</button>
+  <div style="font-size:11px;color:#8696a0;text-align:center;margin-top:16px;line-height:1.8">پاس ورڈ یاد رکھیں۔ Google یا Facebook سے لاگ اِن میں پاس ورڈ کی ضرورت نہیں۔</div>
  </div>
 </div>
 
@@ -199,7 +202,7 @@ body.dark .sw i.on{border-color:#fff}
  <div class="top"><h1>ADN+MSA</h1><button class="ib" id="hsearch">🔍</button><button class="ib" id="hmenu">⋮</button></div>
  <div class="tabs"><button data-t="reels" class="on">ریلز</button><button data-t="chats">چیٹس</button><button data-t="status">اسٹیٹس</button><button data-t="calls">کالز</button></div>
  <div id="searchbar" style="display:none;padding:8px;background:#f0f2f5"><input id="q" placeholder="تلاش کریں…" style="width:100%;border:0;border-radius:20px;padding:9px 14px;font:inherit;outline:0"></div>
- <div class="pane on" id="p-reels"><div id="reelfeed"></div><button class="fab" id="newreel" style="z-index:7">＋</button><input type="file" id="reelfile" accept="video/*" style="display:none"></div>
+ <div class="pane on" id="p-reels"><div id="rtabs" style="position:absolute;top:8px;left:0;right:0;display:flex;justify-content:center;gap:18px;z-index:6;color:#fff;font-weight:700;text-shadow:0 1px 4px #000"><span data-rt="following" style="opacity:.6;cursor:pointer">فالونگ</span><span data-rt="foryou" style="cursor:pointer;border-bottom:2px solid #fff">آپ کے لیے</span><span id="rppl" style="cursor:pointer;margin-inline-start:14px">🔎</span></div><div id="reelfeed"></div><button class="fab" id="newreel" style="z-index:7">＋</button><input type="file" id="reelfile" accept="video/*" style="display:none"></div>
  <div class="pane" id="p-chats"><div class="chips" id="chips"></div><div class="list" id="chatlist"></div><button class="fab" id="newchat">💬</button></div>
  <div class="pane" id="p-status"><div class="list" id="statuslist"></div><button class="fab" id="newstatus">✏️</button></div>
  <div class="pane" id="p-calls"><div class="list" id="calllist"></div></div>
@@ -244,7 +247,7 @@ body.dark .sw i.on{border-color:#fff}
 </div>
 <script>
 "use strict";
-var API=(function(){try{return localStorage.getItem("adn_api")||""}catch(e){return ""}})()||"https://ssa-chat-api.onrender.com";
+var API=(function(){try{return localStorage.getItem("adn_api")||""}catch(e){return ""}})()||"https://adn-msa-api.onrender.com";
 var MEET_API="https://sf-noor-meet-api.onrender.com",JAAS="vpaas-magic-cookie-fcc2acd5b55c4eb4acb4d4dd13f929ba";
 var $=function(i){return document.getElementById(i)};
 var S={token:null,me:null,privacy:{},chats:[],cur:null,msgs:[],reply:null,tab:"reels",nav:[],typingT:{},lastTyping:0,es:null,statuses:null,peers:{},filter:"all",viewArch:false,lang:(function(){try{return localStorage.getItem("adn_lang")||"ur"}catch(e){return"ur"}})(),names:{},disap:0};
@@ -312,13 +315,21 @@ $("cc").innerHTML=ccOpts();$("cc").value=ls("adn_cc")||"+91";
 $("authsw").onclick=function(){regMode=!regMode;renderAuth()};
 $("regdpin").onchange=function(){var f=this.files[0];if(!f)return;compress(f,256,.75).then(function(d){regDp=d;avatar($("regdp"),{dp:d})}).catch(function(){toast("تصویر نہیں کھلی")})};
 function showRecovery(code,note){openM('<h3>🔑 ریکوری کوڈ</h3><p style="line-height:1.9;font-size:13px;margin:0 0 10px">'+esc(note||"پاس ورڈ بھول جائیں تو اس کوڈ سے نیا پاس ورڈ بنایا جا سکتا ہے۔ اسے کہیں محفوظ لکھ لیں۔ یہ دوبارہ نہیں دکھایا جائے گا۔")+'</p><div dir="ltr" style="font-size:21px;font-weight:800;letter-spacing:2px;text-align:center;background:#f0f2f5;color:#111;padding:12px;border-radius:10px;user-select:all">'+esc(code)+'</div><button class="btn gray" id="rcopy">📋 کاپی کریں</button><button class="btn" id="rok">میں نے محفوظ کر لیا</button>',function(){$("rcopy").onclick=function(){try{navigator.clipboard.writeText(code);toast("کاپی ہو گیا")}catch(e){toast("کاپی نہیں ہوا، خود لکھ لیں")}};$("rok").onclick=closeM})}
-$("authbtn").onclick=function(){var b=this,err=$("autherr");err.textContent="";var num=$("phone").value.replace(/\D/g,"");
- if(num.length<6)return err.textContent="فون نمبر درست لکھیں۔";
- var body={phone:fullPhone($("cc").value,num),password:$("pw").value};
- if(regMode){body.name=$("rname").value.trim();if(!body.name)return err.textContent="اپنا نام لکھیں۔";if(body.password.length<6)return err.textContent="پاس ورڈ کم از کم 6 حروف کا ہو۔";body.dp=regDp}
+function afterAuth(d){ls("adn_token",d.token);S.token=d.token;S.me=d.me;S.privacy=d.privacy;start()}
+$("authbtn").onclick=function(){var b=this,err=$("autherr");err.textContent="";var idv=$("phone").value.trim();
+ if(idv.length<5)return err.textContent="ای میل یا فون نمبر درست لکھیں۔";
+ var body={id:idv,password:$("pw").value};
+ if(regMode){body.name=$("rname").value.trim();if(!body.name)return err.textContent="اپنا نام لکھیں۔";if(body.password.length<6)return err.textContent="پاس ورڈ کم از کم 6 حروف کا ہو۔"}
  b.disabled=true;b.textContent="انتظار کریں… (سرور جاگ رہا ہو تو 1 منٹ لگ سکتا ہے)";
- api(regMode?"/register":"/login",body,{timeout:70000,noauth:true}).then(function(d){ls("adn_cc",$("cc").value);ls("adn_token",d.token);S.token=d.token;S.me=d.me;S.privacy=d.privacy;var wasReg=regMode,pw=body.password;start();if(wasReg)api("/recovery/new",{password:pw}).then(function(r){showRecovery(r.code)}).catch(function(){})}).catch(function(e){err.textContent=e.message}).then(function(){b.disabled=false;renderAuth()})};
-$("forgot").onclick=function(){openM('<h3>پاس ورڈ بحال کریں</h3><div class="ph" style="margin:8px 0"><select id="fcc">'+ccOpts()+'</select><input id="fph" type="tel" placeholder="فون نمبر"></div><input id="fcode" placeholder="ریکوری کوڈ (XXXX-XXXX-XXXX)" dir="ltr" style="margin-bottom:8px;text-align:left"><input id="fpw" type="password" placeholder="نیا پاس ورڈ" dir="ltr" style="text-align:left"><div class="err" id="ferr"></div><button class="btn" id="fgo">بحال کریں</button>',function(){$("fcc").value=$("cc").value;$("fph").value=$("phone").value;$("fgo").onclick=function(){var b=this;b.disabled=true;api("/reset",{phone:fullPhone($("fcc").value,$("fph").value),code:$("fcode").value,password:$("fpw").value},{noauth:true,timeout:70000}).then(function(r){closeM();$("pw").value="";showRecovery(r.code,"پاس ورڈ بدل گیا۔ پرانا کوڈ اب بیکار ہے، یہ نیا کوڈ لکھ لیں، پھر لاگ اِن کریں۔")}).catch(function(e){$("ferr").textContent=e.message}).then(function(){b.disabled=false})}})};
+ api(regMode?"/signup":"/signin",body,{timeout:70000,noauth:true}).then(afterAuth).catch(function(e){err.textContent=e.message}).then(function(){b.disabled=false;renderAuth()})};
+function socialLogin(path,body){var err=$("autherr");err.textContent="";api(path,body,{timeout:70000,noauth:true}).then(afterAuth).catch(function(e){err.textContent=e.message})}
+function loadScript(u,cb){var s=document.createElement("script");s.src=u;s.async=true;s.onload=cb;document.head.appendChild(s)}
+api("/config",undefined,{noauth:true,timeout:70000}).then(function(c){
+ if(c.google)loadScript("https://accounts.google.com/gsi/client",function(){try{google.accounts.id.initialize({client_id:c.google,callback:function(r){socialLogin("/auth/google",{credential:r.credential})}});google.accounts.id.renderButton($("gbtn"),{theme:"outline",size:"large",width:260,text:"continue_with",locale:"ur"})}catch(e){}});
+ if(c.facebook){$("fbbtn").style.display="block";loadScript("https://connect.facebook.net/en_US/sdk.js",function(){try{FB.init({appId:c.facebook,version:"v19.0",cookie:false,xfbml:false})}catch(e){}});
+  $("fbbtn").onclick=function(){try{FB.login(function(r){if(r.authResponse)socialLogin("/auth/facebook",{token:r.authResponse.accessToken});else $("autherr").textContent="Facebook لاگ اِن منسوخ ہوا۔"},{scope:"public_profile"})}catch(e){$("autherr").textContent="Facebook ابھی دستیاب نہیں۔"}}}
+}).catch(function(){});
+$("forgot").onclick=function(){return;openM('<h3>پاس ورڈ بحال کریں</h3><div class="ph" style="margin:8px 0"><select id="fcc">'+ccOpts()+'</select><input id="fph" type="tel" placeholder="فون نمبر"></div><input id="fcode" placeholder="ریکوری کوڈ (XXXX-XXXX-XXXX)" dir="ltr" style="margin-bottom:8px;text-align:left"><input id="fpw" type="password" placeholder="نیا پاس ورڈ" dir="ltr" style="text-align:left"><div class="err" id="ferr"></div><button class="btn" id="fgo">بحال کریں</button>',function(){$("fcc").value=$("cc").value;$("fph").value=$("phone").value;$("fgo").onclick=function(){var b=this;b.disabled=true;api("/reset",{phone:fullPhone($("fcc").value,$("fph").value),code:$("fcode").value,password:$("fpw").value},{noauth:true,timeout:70000}).then(function(r){closeM();$("pw").value="";showRecovery(r.code,"پاس ورڈ بدل گیا۔ پرانا کوڈ اب بیکار ہے، یہ نیا کوڈ لکھ لیں، پھر لاگ اِن کریں۔")}).catch(function(e){$("ferr").textContent=e.message}).then(function(){b.disabled=false})}})};
 
 function doLogout(silent){var t0=S.token;if(t0&&!silent)api("/logout",{}).catch(function(){});ls("adn_token",null);S.token=null;S.me=null;S.chats=[];S.cur=null;if(S.es){S.es.close();S.es=null}S.nav=[];$("pw").value="";regMode=false;renderAuth();show("auth");if(silent)toast("دوبارہ لاگ اِن کریں")}
 
@@ -567,7 +578,7 @@ function renderSet(){var v=S.setStack[S.setStack.length-1];$("settitle").textCon
   $("ac2b").onclick=function(){openM('<h3>نیا ریکوری کوڈ</h3><input id="rp1" type="password" placeholder="اپنا پاس ورڈ لکھیں" dir="ltr" style="text-align:left"><div class="err" id="rpe"></div><button class="btn" id="rpg">کوڈ بنائیں</button>',function(){$("rpg").onclick=function(){var bt=this;bt.disabled=true;api("/recovery/new",{password:$("rp1").value}).then(function(r){closeM();showRecovery(r.code)}).catch(function(e){$("rpe").textContent=e.message}).then(function(){bt.disabled=false})}})};
   $("ac3b").onclick=function(){ask("لاگ آؤٹ کریں؟","لاگ آؤٹ").then(function(y){if(y)doLogout()})};
   $("dacc").onclick=function(){if(!$("dpw").value)return $("derr").textContent="پاس ورڈ لکھیں۔";ask("آخری تصدیق: اکاؤنٹ ہمیشہ کے لیے ڈیلیٹ کر دیں؟","ڈیلیٹ کریں",true).then(function(y){if(y)api("/delete-account",{password:$("dpw").value}).then(function(){doLogout(true);toast("اکاؤنٹ ڈیلیٹ ہو گیا")}).catch(function(e){$("derr").textContent=e.message})})}}
- else if(v==="about"){b.innerHTML='<div style="text-align:center;padding:30px 20px"><img src="icon-192.png" width="96" height="96" style="border-radius:24px" alt="SSA"><h2 style="color:#2b2b3d;margin:10px 0 2px">SSA</h2><div style="color:#667781;font-size:13px">ورژن 1.1</div><p style="line-height:2;font-size:14px">اپنے لوگوں سے بات کرنے کی ایپ: پیغام، گروپ، آواز، تصویر، اسٹیٹس اور کال۔<br>بنانے والا: <b>شمشیر أسلم</b></p><p style="font-size:12px;color:#8696a0;line-height:1.9">نوٹ: پیغامات سرور پر محفوظ ہوتے ہیں اور end-to-end encrypted نہیں ہیں۔</p></div>'}}
+ else if(v==="about"){b.innerHTML='<div style="text-align:center;padding:30px 20px"><img src="icon-192.png" width="96" height="96" style="border-radius:24px" alt="ADN+MSA"><h2 style="color:#2b2b3d;margin:10px 0 2px">SSA</h2><div style="color:#667781;font-size:13px">ورژن 1.1</div><p style="line-height:2;font-size:14px">اپنے لوگوں سے بات کرنے کی ایپ: پیغام، گروپ، آواز، تصویر، اسٹیٹس اور کال۔<br>بنانے والا: <b>شمشیر أسلم</b></p><p style="font-size:12px;color:#8696a0;line-height:1.9">نوٹ: پیغامات سرور پر محفوظ ہوتے ہیں اور end-to-end encrypted نہیں ہیں۔</p></div>'}}
 $("setbody").onclick=function(e){var ub=e.target.closest("[data-ub]");if(ub){api("/block",{id:ub.dataset.ub,on:false}).then(function(){renderSet();loadChats(true)}).catch(function(x){toast(x.message)});return}
  var op=e.target.closest("[data-open]");if(op){openKey(op.dataset.open);return}
  var lg=e.target.closest("[data-l]");if(lg){S.lang=lg.dataset.l;ls("adn_lang",S.lang);applyLang();return}
@@ -579,27 +590,27 @@ applyTheme();applyLang();renderAuth();
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
 
 /* ---------- reels ---------- */
-var RL={next:0,busy:false,io:null,muted:true,n:0};
+var RL={next:0,busy:false,io:null,muted:true,n:0,tab:"foryou",viewed:{},r2:false};api("/config",undefined,{noauth:true}).then(function(c){RL.r2=!!c.r2}).catch(function(){});
 function rlH(){var f=$("reelfeed");return f.clientHeight||window.innerHeight-110}
 function loadReels(reset){
  if(!S.token||RL.busy)return;
  if(reset){RL.next=0;RL.n=0;$("reelfeed").innerHTML=""}
  RL.busy=true;
- api("/reels"+(!reset&&RL.next?"?before="+RL.next:"")).then(function(d){
+ api("/reels?tab="+RL.tab+(!reset&&RL.next?"&before="+RL.next:"")).then(function(d){
   RL.busy=false;RL.next=d.next||0;
   if(!RL.io)RL.io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target.querySelector("video");if(!v)return;
-   if(e.intersectionRatio>=.6){if(!v.src)v.src=v.dataset.src;v.muted=RL.muted;var p=v.play();if(p&&p.catch)p.catch(function(){});
+   if(e.intersectionRatio>=.6){if(!v.src){v.src=v.dataset.src;var rid=e.target.dataset.id;if(!RL.viewed[rid]){RL.viewed[rid]=1;api("/reel/view",{id:rid}).catch(function(){})}}v.muted=RL.muted;var p=v.play();if(p&&p.catch)p.catch(function(){});
     var all=$("reelfeed").children,i=Array.prototype.indexOf.call(all,e.target);if(i>=all.length-3&&RL.next)loadReels(false)}
    else{try{v.pause()}catch(x){}}})},{root:$("reelfeed"),threshold:[0,.6]});
   var f=$("reelfeed");
   if(reset&&!d.reels.length){f.innerHTML='<div style="color:#fff;text-align:center;padding:60px 24px;line-height:2;direction:rtl">ابھی کوئی ریل نہیں۔<br>نیچے ＋ دبا کر پہلی ریل ڈالیں!</div>';return}
   d.reels.forEach(function(r){var el=document.createElement("div");el.className="rl";el.style.height=rlH()+"px";el.dataset.id=r.id;
-   el.innerHTML='<video playsinline loop muted preload="metadata" data-src="'+API+"/reel/v?id="+encodeURIComponent(r.id)+"&token="+encodeURIComponent(S.token)+'"></video>'+
+   el.innerHTML='<video playsinline loop muted preload="metadata" data-src="'+(r.src||(API+"/reel/v?id="+encodeURIComponent(r.id)+"&token="+encodeURIComponent(S.token)))+'"></video>'+
    '<div class="rmute">🔇 ٹیپ</div>'+
    '<div class="rr"><button class="lk'+(r.liked?" on":"")+'" data-a="like">'+(r.liked?"❤️":"🤍")+'<small>'+r.likes+'</small></button>'+
    '<button data-a="cm">💬<small>'+r.comments+'</small></button><button data-a="dm">✉️</button>'+(r.mine?'<button data-a="del">🗑</button>':'')+'</div>'+
-   '<div class="rb"><b>@'+esc(r.user.name||"")+'</b><span>'+esc(r.cap||"")+'</span></div>';
-   el.onclick=function(ev){var b=ev.target.closest("button");
+   '<div class="rb"><b>@'+esc(r.user.name||"")+(r.mine?"":' <u data-a="fol" style="font-size:12px;margin-inline-start:6px">'+(r.iFollow?"فالو ✓":"＋ فالو")+'</u>')+'</b><span>'+esc(r.cap||"")+' <small style="opacity:.7">👁 '+r.views+'</small></span></div>';
+   el.onclick=function(ev){var fu=ev.target.closest("u[data-a=fol]");if(fu){api("/follow",{id:r.user.id}).then(function(x){r.iFollow=x.following;fu.textContent=x.following?"فالو ✓":"＋ فالو"}).catch(function(e){toast(e.message)});return}var b=ev.target.closest("button");
     if(!b){RL.muted=!RL.muted;document.querySelectorAll("#reelfeed video").forEach(function(v){v.muted=RL.muted});document.querySelectorAll(".rmute").forEach(function(m){m.textContent=RL.muted?"🔇 ٹیپ":"🔊"});return}
     var a=b.dataset.a;
     if(a==="like")api("/reel/like",{id:r.id}).then(function(x){r.liked=x.liked;b.classList.toggle("on",x.liked);b.innerHTML=(x.liked?"❤️":"🤍")+"<small>"+x.likes+"</small>"}).catch(function(e){toast(e.message)});
@@ -634,15 +645,19 @@ function shrinkVideo(file){return new Promise(function(ok,no){
   toast("ویڈیو چھوٹی ہو رہی ہے… ٹھہریں")}})}
 $("reelfile").onchange=function(){
  var f=this.files[0];if(!f)return;
- var pre=f.size>5200000?shrinkVideo(f):Promise.resolve(f);
+ var pre=(!RL.r2&&f.size>5200000)?shrinkVideo(f):Promise.resolve(f);
  pre.then(function(b){
-  if(b.size>5200000)throw new Error("ویڈیو بہت بڑی ہے، 15 سیکنڈ تک کی چھوٹی ویڈیو لیں");
+  if(!RL.r2&&b.size>5200000)throw new Error("ویڈیو بہت بڑی ہے، 15 سیکنڈ تک کی چھوٹی ویڈیو لیں");
   var url=URL.createObjectURL(b);
   openM('<h3>نئی ریل</h3><video src="'+url+'" controls playsinline muted style="width:100%;max-height:40vh;border-radius:10px;background:#000"></video><input id="rcap" maxlength="300" placeholder="کیپشن لکھیں…" style="width:100%;border:1px solid #ccc;border-radius:10px;padding:10px;margin:10px 0;font:inherit"><button class="btn" id="rgo">پوسٹ کریں</button>',function(){
    $("rgo").onclick=function(){var btn=this;btn.disabled=true;btn.textContent="اپلوڈ ہو رہی ہے…";
-    readDU(b).then(function(du){if(!/^data:video\//.test(du))du=du.replace(/^data:[^;,]*/,"data:video/mp4");
-     return api("/reel/new",{cap:$("rcap").value,video:du},{timeout:180000})}).then(function(){closeM();toast("ریل پوسٹ ہو گئی ✅");loadReels(true)}).catch(function(e){btn.disabled=false;btn.textContent="پوسٹ کریں";toast(e.message)})}})
+    (RL.r2?api("/upload/sign",{kind:"video",ext:(b.type||"").indexOf("webm")>=0?"webm":"mp4"}).then(function(s){return fetch(s.url,{method:"PUT",body:b}).then(function(r){if(!r.ok)throw new Error("اپلوڈ نہیں ہوا");return api("/reel/new",{cap:$("rcap").value,key:s.key})})}):readDU(b).then(function(du){if(!/^data:video\//.test(du))du=du.replace(/^data:[^;,]*/,"data:video/mp4");
+     return api("/reel/new",{cap:$("rcap").value,video:du},{timeout:180000})})).then(function(){closeM();toast("ریل پوسٹ ہو گئی ✅");loadReels(true)}).catch(function(e){btn.disabled=false;btn.textContent="پوسٹ کریں";toast(e.message)})}})
  }).catch(function(e){toast(e.message||"ویڈیو میں مسئلہ")})};
+
+document.querySelectorAll("#rtabs [data-rt]").forEach(function(s){s.onclick=function(){RL.tab=s.dataset.rt;document.querySelectorAll("#rtabs [data-rt]").forEach(function(x){var on=x===s;x.style.opacity=on?1:.6;x.style.borderBottom=on?"2px solid #fff":"0"});loadReels(true)}});
+$("rppl").onclick=function(){openM('<h3>لوگ تلاش کریں</h3><input id="pq" placeholder="نام لکھیں…" style="width:100%;border:1px solid #ccc;border-radius:10px;padding:10px;font:inherit"><div id="pl" style="max-height:45vh;overflow:auto;margin-top:8px"></div>',function(){var t;$("pq").oninput=function(){clearTimeout(t);var q=this.value.trim();t=setTimeout(function(){if(q.length<2){$("pl").innerHTML="";return}api("/search?q="+encodeURIComponent(q)).then(function(d){$("pl").innerHTML=d.users.length?d.users.map(function(c,i){return '<div class="row" style="padding:8px 0"><div class="av">'+esc((c.user.name||"?").charAt(0))+'</div><div class="mid"><div class="t">'+esc(c.user.name)+'</div><div class="s">'+c.followers+' فالوور · '+c.reels+' ریلز</div></div><button class="btn gray" data-i="'+i+'" data-a="f" style="width:auto;margin:0 4px;padding:6px 12px">'+(c.iFollow?"فالو ✓":"فالو")+'</button><button class="btn" data-i="'+i+'" data-a="m" style="width:auto;margin:0;padding:6px 12px">✉️</button></div>'}).join(""):'<div class="empty">کوئی نہیں ملا</div>';
+   $("pl").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;var c=d.users[b.dataset.i];if(b.dataset.a==="f")api("/follow",{id:c.user.id}).then(function(x){b.textContent=x.following?"فالو ✓":"فالو"});else{closeM();openChat(c.user)}}}).catch(function(e){toast(e.message)})},350)}})};
 setTimeout(function(){if(S.token)setTab("reels")},0);
 </script>
 </body>
